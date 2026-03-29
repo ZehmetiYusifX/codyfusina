@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CODY FUSINA — Production & Set Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:   #050505;
+  --off-white: #f0ede6;
+  --cream:   #d9d4c7;
+  --muted:   #706c67;
+  --accent:  #c8a96e;
+  --dim:     rgba(240,237,230,0.10);
+  --mono:    'Space Mono', monospace;
+  --display: 'Bebas Neue', sans-serif;
+  --serif:   'Cormorant Garamond', serif;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { background:var(--black); color:var(--off-white); font-family:var(--serif); overflow-x:hidden; cursor:none; }
+::-webkit-scrollbar { width:2px; }
+::-webkit-scrollbar-track { background:var(--black); }
+::-webkit-scrollbar-thumb { background:rgba(200,169,110,.3); }
+
+/* CURSOR */
+#cursor {
+  position:fixed; width:10px; height:10px; background:var(--accent);
+  border-radius:50%; pointer-events:none; z-index:9999;
+  transform:translate(-50%,-50%); mix-blend-mode:difference;
+  transition:width .25s,height .25s,border-radius .25s,background .25s;
+}
+#cursor-ring {
+  position:fixed; width:38px; height:38px;
+  border:1px solid rgba(200,169,110,.4); border-radius:50%;
+  pointer-events:none; z-index:9998; transform:translate(-50%,-50%);
+  transition:width .4s,height .4s,border-color .3s;
+}
+#cursor.is-hover  { width:20px; height:20px; }
+#cursor-ring.is-hover { width:60px; height:60px; border-color:var(--accent); }
+#cursor.is-view   { width:56px; height:56px; border-radius:4px; mix-blend-mode:normal; background:rgba(200,169,110,.9); }
+#cursor-ring.is-view  { width:0; height:0; border-width:0; }
+
+/* GRAIN */
+#grain {
+  position:fixed; inset:-50%; width:200%; height:200%;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:.036; pointer-events:none; z-index:8000; animation:grain .5s steps(2) infinite;
+}
+@keyframes grain { 0%{transform:translate(0,0)} 25%{transform:translate(-2%,-3%)} 50%{transform:translate(3%,1%)} 75%{transform:translate(-1%,4%)} 100%{transform:translate(2%,-1%)} }
+
+/* LOADER */
+#loader {
+  position:fixed; inset:0; background:var(--black); z-index:99999;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px;
+  transition:opacity .9s ease, visibility .9s ease;
+}
+#loader.hidden { opacity:0; visibility:hidden; }
+.loader-cf { font-family:var(--display); font-size:60px; letter-spacing:22px; color:var(--off-white); }
+.loader-sub { font-family:var(--mono); font-size:9px; letter-spacing:5px; color:var(--muted); text-transform:uppercase; }
+.loader-bar-wrap { width:160px; height:1px; background:rgba(240,237,230,.08); }
+.loader-bar { height:100%; background:var(--accent); width:0; animation:lbFill 1.9s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes lbFill { from{width:0} to{width:100%} }
+
+/* NAV */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  display:flex; justify-content:space-between; align-items:center; padding:26px 48px;
+  transition:background .4s, backdrop-filter .4s;
+}
+nav.scrolled { background:rgba(5,5,5,.92); backdrop-filter:blur(16px); }
+.nav-logo { font-family:var(--display); font-size:20px; letter-spacing:7px; color:var(--off-white); text-decoration:none; }
+.nav-links { display:flex; gap:40px; list-style:none; }
+.nav-links a {
+  font-family:var(--mono); font-size:9px; letter-spacing:3px; text-transform:uppercase;
+  color:var(--cream); text-decoration:none; opacity:.55; transition:opacity .3s;
+  position:relative;
+}
+.nav-links a::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:1px; background:var(--accent); transition:width .35s; }
+.nav-links a:hover { opacity:1; }
+.nav-links a:hover::after { width:100%; }
+.nav-badge { font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--accent); opacity:.65; }
+
+/* REVEAL */
+.reveal { opacity:0; transform:translateY(36px); transition:opacity .9s ease, transform .9s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.section-label {
+  font-family:var(--mono); font-size:9px; letter-spacing:5px; text-transform:uppercase;
+  color:var(--accent); margin-bottom:56px; display:flex; align-items:center; gap:16px;
+}
+.section-label::after { content:''; height:1px; background:rgba(200,169,110,.25); width:100px; }
+
+/* HERO */
+#hero {
+  position:relative; height:100vh; display:flex; flex-direction:column;
+  justify-content:flex-end; padding:0 48px 64px; overflow:hidden;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse 90% 55% at 50% 20%, rgba(139,26,26,.1) 0%, transparent 65%), var(--black);
+}
+.hero-reel {
+  position:absolute; inset:0;
+  display:grid; grid-template-columns:repeat(4,1fr); gap:2px;
+  opacity:.17; filter:grayscale(.3) contrast(1.1);
+}
+.hero-reel-col { overflow:hidden; }
+.hero-reel-col img { width:100%; height:100%; object-fit:cover; display:block; transform:scale(1.12); animation:slowPan 22s ease-in-out infinite alternate; }
+.hero-reel-col:nth-child(1) img { animation-delay:0s;   object-position:center top; }
+.hero-reel-col:nth-child(2) img { animation-delay:-6s;  object-position:center; }
+.hero-reel-col:nth-child(3) img { animation-delay:-11s; object-position:center; }
+.hero-reel-col:nth-child(4) img { animation-delay:-16s; object-position:30% center; }
+@keyframes slowPan { from{transform:scale(1.12) translateY(0)} to{transform:scale(1.18) translateY(-4%)} }
+.hero-overlay { position:absolute; inset:0; background:linear-gradient(to bottom, rgba(5,5,5,.35) 0%, rgba(5,5,5,.05) 35%, rgba(5,5,5,.72) 72%, rgba(5,5,5,1) 100%); }
+.hero-content { position:relative; z-index:2; }
+.hero-tag { font-family:var(--mono); font-size:9px; letter-spacing:5px; color:var(--accent); text-transform:uppercase; margin-bottom:18px; display:flex; align-items:center; gap:14px; opacity:0; animation:fUp 1s .6s ease forwards; }
+.hero-tag::before { content:''; width:28px; height:1px; background:var(--accent); }
+.hero-title { font-family:var(--display); font-size:clamp(72px,13vw,196px); line-height:.88; letter-spacing:-1px; color:var(--off-white); opacity:0; animation:fUp 1.2s .8s ease forwards; }
+.hero-title em { font-family:var(--serif); font-style:italic; font-weight:300; font-size:.54em; color:var(--cream); display:block; letter-spacing:3px; margin-top:6px; margin-left:4px; }
+.hero-bottom { display:flex; justify-content:space-between; align-items:flex-end; margin-top:48px; opacity:0; animation:fUp 1.2s 1.1s ease forwards; }
+.hero-desc { max-width:360px; font-size:15px; line-height:1.75; color:var(--cream); opacity:.72; font-style:italic; }
+.hero-scroll { font-family:var(--mono); font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:10px; }
+.hero-scroll::after { content:''; width:1px; height:52px; background:linear-gradient(to bottom,var(--muted),transparent); animation:sP 2s ease-in-out infinite; }
+@keyframes sP { 0%,100%{opacity:.4; transform:scaleY(1)} 50%{opacity:.1; transform:scaleY(.5)} }
+@keyframes fUp { from{opacity:0; transform:translateY(28px)} to{opacity:1; transform:translateY(0)} }
+
+/* MARQUEE */
+.marquee-wrap { overflow:hidden; padding:17px 0; border-top:1px solid var(--dim); border-bottom:1px solid var(--dim); background:rgba(200,169,110,.025); }
+.marquee-track { display:flex; animation:mq 30s linear infinite; width:max-content; }
+.marquee-item { font-family:var(--display); font-size:12px; letter-spacing:8px; color:var(--cream); opacity:.3; padding:0 44px; white-space:nowrap; }
+.marquee-item span { color:var(--accent); margin:0 10px; }
+@keyframes mq { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* STATEMENT */
+#statement { display:grid; grid-template-columns:240px 1fr; gap:80px; padding:120px 48px; align-items:start; }
+.statement-aside { font-family:var(--mono); font-size:9px; letter-spacing:2px; color:var(--muted); line-height:1.9; text-transform:uppercase; margin-top:64px; padding-top:36px; border-top:1px solid var(--dim); }
+.statement-aside strong { color:var(--accent); display:block; margin-bottom:3px; }
+.statement-text { font-size:clamp(28px,3.6vw,54px); font-weight:300; line-height:1.18; color:var(--off-white); }
+.statement-text em { color:var(--accent); font-style:italic; }
+.statement-sub { font-size:clamp(15px,1.5vw,21px); margin-top:32px; font-weight:300; font-style:italic; color:var(--cream); opacity:.65; line-height:1.75; }
+
+/* REEL */
+#reel { position:relative; height:80vh; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.reel-bg { position:absolute; inset:0; z-index:0; }
+.reel-bg img { width:100%; height:100%; object-fit:cover; filter:brightness(.32) saturate(.5); transform:scale(1.04); transition:transform 8s ease; }
+#reel:hover .reel-bg img { transform:scale(1.08); }
+.reel-fg { position:absolute; inset:0; z-index:1; background:linear-gradient(to bottom,rgba(5,5,5,.5) 0%,rgba(5,5,5,.18) 50%,rgba(5,5,5,.68) 100%); }
+.reel-content { position:relative; z-index:2; text-align:center; }
+.reel-eyebrow { font-family:var(--mono); font-size:9px; letter-spacing:5px; color:var(--accent); text-transform:uppercase; margin-bottom:28px; }
+.reel-play {
+  width:100px; height:100px; border-radius:50%;
+  border:1px solid rgba(240,237,230,.3); background:rgba(5,5,5,.4); backdrop-filter:blur(8px);
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 32px; cursor:none; position:relative;
+  transition:border-color .4s, transform .4s, background .4s;
+}
+.reel-play::before { content:''; position:absolute; border:1px solid rgba(200,169,110,.18); border-radius:50%; inset:-14px; animation:rP 2.5s ease-in-out infinite; }
+@keyframes rP { 0%,100%{transform:scale(1); opacity:.6} 50%{transform:scale(1.08); opacity:.1} }
+.reel-play:hover { border-color:var(--accent); transform:scale(1.06); background:rgba(200,169,110,.12); }
+.reel-play svg { width:28px; height:28px; fill:var(--off-white); margin-left:5px; }
+.reel-title { font-family:var(--display); font-size:clamp(32px,5vw,72px); letter-spacing:6px; color:var(--off-white); }
+.reel-sub { font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--muted); text-transform:uppercase; margin-top:14px; }
+
+/* VIDEO MODAL */
+#video-modal {
+  position:fixed; inset:0; z-index:99998; background:rgba(5,5,5,.97); backdrop-filter:blur(12px);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; visibility:hidden; transition:opacity .5s,visibility .5s;
+}
+#video-modal.open { opacity:1; visibility:visible; }
+.modal-inner { position:relative; width:min(900px,92vw); transform:scale(.94); transition:transform .5s cubic-bezier(.16,1,.3,1); }
+#video-modal.open .modal-inner { transform:scale(1); }
+.modal-video-wrap { width:100%; padding-top:56.25%; position:relative; background:#111; }
+.modal-video-wrap iframe { position:absolute; inset:0; width:100%; height:100%; border:none; }
+.modal-close {
+  position:absolute; top:-44px; right:0; background:none; border:none; cursor:none;
+  font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--cream);
+  text-transform:uppercase; display:flex; align-items:center; gap:10px; opacity:.6; transition:opacity .3s;
+}
+.modal-close:hover { opacity:1; }
+.modal-close svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.5; }
+
+/* WORK */
+#work { padding:80px 0 80px 48px; }
+#work .section-label { padding-right:48px; }
+.work-scroll-container { overflow-x:auto; cursor:grab; padding-bottom:20px; scrollbar-width:none; }
+.work-scroll-container::-webkit-scrollbar { display:none; }
+.work-scroll-container:active { cursor:grabbing; }
+.work-track { display:flex; gap:16px; padding-right:48px; width:max-content; }
+.work-card { position:relative; flex-shrink:0; overflow:hidden; background:#0c0c0c; }
+.work-card.large  { width:620px; height:420px; }
+.work-card.tall   { width:360px; height:540px; }
+.work-card.wide   { width:740px; height:420px; }
+.work-card.medium { width:480px; height:420px; }
+.work-card img { width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(.2) contrast(1.05); transition:transform 1.4s cubic-bezier(.25,.46,.45,.94), filter .8s; }
+.work-card:hover img { transform:scale(1.07); filter:grayscale(0) contrast(1.1); }
+.work-card-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(5,5,5,.94) 0%,rgba(5,5,5,.05) 55%,transparent 100%); }
+.work-card::before { content:''; position:absolute; top:0; left:0; width:2px; height:0; z-index:3; background:var(--accent); transition:height .6s cubic-bezier(.16,1,.3,1); }
+.work-card:hover::before { height:100%; }
+.work-card-view { position:absolute; top:20px; right:20px; z-index:3; font-family:var(--mono); font-size:8px; letter-spacing:3px; text-transform:uppercase; color:var(--off-white); background:rgba(5,5,5,.7); padding:8px 14px; border:1px solid var(--dim); opacity:0; transform:translateY(-6px); transition:opacity .4s, transform .4s; }
+.work-card:hover .work-card-view { opacity:1; transform:translateY(0); }
+.work-card-info { position:absolute; bottom:0; left:0; right:0; padding:28px 26px; z-index:2; transform:translateY(6px); transition:transform .6s cubic-bezier(.16,1,.3,1); }
+.work-card:hover .work-card-info { transform:translateY(0); }
+.work-card-credit { font-family:var(--mono); font-size:8px; letter-spacing:3px; color:var(--accent); margin-bottom:8px; opacity:.85; }
+.work-card-title { font-family:var(--display); font-size:26px; letter-spacing:4px; color:var(--off-white); line-height:1; margin-bottom:6px; }
+.work-card-meta { font-family:var(--mono); font-size:8px; letter-spacing:2px; color:var(--cream); opacity:.5; text-transform:uppercase; }
+.work-card-tags { display:flex; gap:6px; margin-top:12px; flex-wrap:wrap; opacity:0; transform:translateY(5px); transition:opacity .5s .08s,transform .5s .08s; }
+.work-card:hover .work-card-tags { opacity:1; transform:translateY(0); }
+.tag { font-family:var(--mono); font-size:7px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); border:1px solid rgba(200,169,110,.3); padding:3px 9px; }
+
+/* LIGHTBOX */
+#lightbox {
+  position:fixed; inset:0; z-index:99997; background:rgba(5,5,5,.98);
+  display:flex; opacity:0; visibility:hidden; transition:opacity .5s,visibility .5s;
+}
+#lightbox.open { opacity:1; visibility:visible; }
+.lb-img-col { flex:1; position:relative; overflow:hidden; }
+.lb-img-col img { width:100%; height:100%; object-fit:cover; transform:scale(1.04); transition:transform .7s cubic-bezier(.16,1,.3,1); }
+#lightbox.open .lb-img-col img { transform:scale(1); }
+.lb-info-col { width:420px; flex-shrink:0; padding:64px 56px; display:flex; flex-direction:column; justify-content:center; border-left:1px solid var(--dim); overflow-y:auto; }
+.lb-close { position:fixed; top:32px; right:32px; z-index:100; background:none; border:1px solid var(--dim); cursor:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center; transition:border-color .3s; }
+.lb-close:hover { border-color:var(--accent); }
+.lb-close svg { width:16px; height:16px; stroke:var(--cream); fill:none; stroke-width:1.5; }
+.lb-num { font-family:var(--mono); font-size:9px; letter-spacing:4px; color:var(--accent); margin-bottom:22px; }
+.lb-title { font-family:var(--display); font-size:clamp(38px,4.5vw,68px); letter-spacing:4px; line-height:.92; color:var(--off-white); margin-bottom:14px; }
+.lb-subtitle { font-family:var(--serif); font-style:italic; font-size:18px; color:var(--cream); opacity:.65; margin-bottom:32px; line-height:1.5; }
+.lb-divider { width:40px; height:1px; background:rgba(200,169,110,.35); margin-bottom:32px; }
+.lb-details { display:flex; flex-direction:column; gap:18px; }
+.lb-detail-row { display:flex; flex-direction:column; gap:5px; }
+.lb-detail-label { font-family:var(--mono); font-size:8px; letter-spacing:3px; text-transform:uppercase; color:var(--accent); opacity:.7; }
+.lb-detail-val { font-family:var(--serif); font-size:16px; color:var(--cream); line-height:1.45; }
+.lb-tags { display:flex; gap:8px; flex-wrap:wrap; margin-top:32px; }
+.lb-tag { font-family:var(--mono); font-size:7px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); border:1px solid rgba(200,169,110,.3); padding:5px 12px; }
+.lb-nav { display:flex; gap:10px; margin-top:44px; }
+.lb-nav-btn { flex:1; padding:14px; background:none; border:1px solid var(--dim); cursor:none; font-family:var(--mono); font-size:8px; letter-spacing:3px; text-transform:uppercase; color:var(--cream); opacity:.5; transition:border-color .3s,opacity .3s; }
+.lb-nav-btn:hover { border-color:var(--accent); opacity:1; }
+
+/* DISCIPLINES */
+#disciplines { padding:100px 48px; }
+.disciplines-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--dim); border:1px solid var(--dim); margin-top:8px; }
+.disc-item { background:var(--black); padding:52px 44px; position:relative; overflow:hidden; transition:background .4s; }
+.disc-item::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 70% 70% at 30% 50%,rgba(200,169,110,.07) 0%,transparent 70%); opacity:0; transition:opacity .5s; }
+.disc-item:hover { background:rgba(200,169,110,.022); }
+.disc-item:hover::before { opacity:1; }
+.disc-num { font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--accent); opacity:.6; margin-bottom:20px; display:block; }
+.disc-title { font-family:var(--display); font-size:24px; letter-spacing:4px; color:var(--off-white); margin-bottom:14px; line-height:1; }
+.disc-desc { font-family:var(--serif); font-size:14px; font-style:italic; line-height:1.75; color:var(--cream); opacity:.58; }
+.disc-arrow { position:absolute; bottom:36px; right:36px; font-family:var(--serif); font-size:28px; color:var(--accent); opacity:0; transform:translate(-6px,6px); transition:opacity .4s,transform .4s; }
+.disc-item:hover .disc-arrow { opacity:.65; transform:translate(0,0); }
+
+/* PROCESS */
+#process { display:grid; grid-template-columns:1fr 1fr; min-height:80vh; padding:0; }
+.process-left { padding:120px 80px 120px 48px; background:rgba(200,169,110,.022); border-right:1px solid var(--dim); }
+.process-heading { font-family:var(--display); font-size:clamp(56px,7vw,108px); line-height:.9; letter-spacing:2px; color:var(--off-white); margin-bottom:44px; }
+.process-heading span { display:block; font-family:var(--serif); font-style:italic; font-weight:300; font-size:.48em; color:var(--accent); letter-spacing:5px; }
+.process-body { font-size:17px; line-height:1.8; color:var(--cream); opacity:.68; max-width:400px; font-style:italic; }
+.process-right { padding:120px 48px 120px 80px; }
+.process-steps { display:flex; flex-direction:column; }
+.process-step { padding:32px 0; border-bottom:1px solid var(--dim); display:grid; grid-template-columns:48px 1fr; gap:20px; align-items:start; opacity:0; transform:translateX(22px); transition:opacity .7s,transform .7s; }
+.process-step.visible { opacity:1; transform:translateX(0); }
+.process-step-num { font-family:var(--mono); font-size:9px; letter-spacing:2px; color:var(--accent); padding-top:4px; }
+.process-step-title { font-family:var(--display); font-size:20px; letter-spacing:3px; color:var(--off-white); margin-bottom:7px; }
+.process-step-desc { font-size:13px; line-height:1.7; color:var(--cream); opacity:.55; font-style:italic; }
+
+/* TIMELINE */
+#timeline { padding:100px 48px; overflow:hidden; }
+.timeline-heading { font-family:var(--display); font-size:clamp(40px,6vw,90px); line-height:.9; color:var(--off-white); margin-bottom:72px; letter-spacing:2px; }
+.timeline-heading em { font-family:var(--serif); font-style:italic; font-weight:300; font-size:.55em; color:var(--accent); display:block; letter-spacing:4px; }
+.timeline-track { position:relative; }
+.tl-spine { position:absolute; left:50%; top:0; bottom:0; width:1px; background:rgba(240,237,230,.06); transform:translateX(-50%); }
+.tl-spine-fill { width:1px; height:0; background:linear-gradient(to bottom,transparent,var(--accent),transparent); transition:height 2s cubic-bezier(.16,1,.3,1); }
+.timeline-items { display:flex; flex-direction:column; }
+.t-item { display:grid; grid-template-columns:1fr 64px 1fr; align-items:center; min-height:110px; opacity:0; transition:opacity .7s ease; }
+.t-item.visible { opacity:1; }
+.t-left { padding:32px 48px 32px 0; text-align:right; }
+.t-right { padding:32px 0 32px 48px; }
+.t-center { display:flex; align-items:center; justify-content:center; }
+.t-dot { width:10px; height:10px; border-radius:50%; background:var(--black); border:1px solid rgba(200,169,110,.4); transition:background .5s, border-color .5s; }
+.t-item.visible .t-dot { background:var(--accent); border-color:var(--accent); }
+.t-year { font-family:var(--mono); font-size:9px; letter-spacing:4px; color:var(--accent); display:block; margin-bottom:7px; }
+.t-title { font-family:var(--display); font-size:17px; letter-spacing:3px; color:var(--off-white); margin-bottom:5px; }
+.t-desc { font-family:var(--serif); font-size:13px; font-style:italic; color:var(--cream); opacity:.52; line-height:1.6; }
+/* Alternate even items */
+.t-item:nth-child(even) .t-left { order:3; grid-column:3; text-align:left; padding:32px 0 32px 48px; }
+.t-item:nth-child(even) .t-center { order:2; grid-column:2; }
+.t-item:nth-child(even) .t-right { order:1; grid-column:1; text-align:right; padding:32px 48px 32px 0; }
+
+/* STATS */
+#stats { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--dim); border-bottom:1px solid var(--dim); }
+.stat-item { padding:80px 44px; border-right:1px solid var(--dim); text-align:center; position:relative; overflow:hidden; }
+.stat-item:last-child { border-right:none; }
+.stat-item::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(200,169,110,.07) 0%,transparent 70%); opacity:0; transition:opacity .6s; }
+.stat-item:hover::before { opacity:1; }
+.stat-num { font-family:var(--display); font-size:clamp(48px,6vw,90px); color:var(--off-white); line-height:1; display:block; }
+.stat-num span { color:var(--accent); }
+.stat-label { font-family:var(--mono); font-size:8px; letter-spacing:4px; text-transform:uppercase; color:var(--muted); margin-top:12px; display:block; }
+
+/* CLIENTS */
+#clients { padding:80px 48px; }
+.clients-grid { display:grid; grid-template-columns:repeat(6,1fr); border:1px solid var(--dim); margin-top:36px; }
+.client-item { padding:26px 22px; border-right:1px solid var(--dim); border-bottom:1px solid var(--dim); font-family:var(--display); font-size:12px; letter-spacing:4px; color:var(--cream); opacity:.32; transition:opacity .4s,background .4s; }
+.client-item:hover { opacity:1; background:rgba(200,169,110,.04); }
+.client-item:nth-child(6n) { border-right:none; }
+.client-item:nth-last-child(-n+6) { border-bottom:none; }
+
+/* CONTACT */
+#contact { padding:120px 48px 100px; display:grid; grid-template-columns:2fr 1fr; gap:80px; align-items:end; position:relative; overflow:hidden; }
+#contact::before { content:'CF'; position:absolute; bottom:-80px; right:-30px; font-family:var(--display); font-size:400px; color:rgba(240,237,230,.018); line-height:1; pointer-events:none; }
+.contact-heading { font-family:var(--display); font-size:clamp(52px,9vw,136px); line-height:.88; letter-spacing:2px; color:var(--off-white); }
+.contact-heading em { display:block; font-family:var(--serif); font-style:italic; font-weight:300; font-size:.38em; color:var(--accent); letter-spacing:5px; margin-bottom:10px; }
+.contact-desc { font-size:15px; line-height:1.8; color:var(--cream); opacity:.62; font-style:italic; margin-bottom:40px; }
+.contact-cta { display:inline-flex; align-items:center; gap:16px; font-family:var(--display); font-size:13px; letter-spacing:6px; color:var(--black); background:var(--accent); padding:18px 36px; text-decoration:none; transition:background .3s,gap .3s; }
+.contact-cta:hover { background:var(--off-white); gap:22px; }
+.contact-cta::after { content:'→'; font-family:var(--serif); font-size:18px; }
+.contact-info { margin-top:40px; display:flex; flex-direction:column; gap:12px; }
+.contact-info-item { font-family:var(--mono); font-size:8px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+.contact-info-item a { color:var(--cream); text-decoration:none; border-bottom:1px solid rgba(240,237,230,.18); transition:color .3s; }
+.contact-info-item a:hover { color:var(--off-white); }
+
+/* FOOTER */
+footer { border-top:1px solid var(--dim); padding:26px 48px; display:flex; justify-content:space-between; align-items:center; }
+.footer-logo { font-family:var(--display); font-size:13px; letter-spacing:7px; color:var(--cream); opacity:.22; }
+.footer-copy { font-family:var(--mono); font-size:7px; letter-spacing:2px; color:var(--cream); opacity:.16; text-transform:uppercase; }
+.footer-links { display:flex; gap:28px; list-style:none; }
+.footer-links a { font-family:var(--mono); font-size:7px; letter-spacing:2px; text-transform:uppercase; color:var(--cream); opacity:.22; text-decoration:none; transition:opacity .3s; }
+.footer-links a:hover { opacity:.7; }
+
+/* MOBILE */
+@media (max-width:1024px) {
+  .disciplines-grid { grid-template-columns:1fr 1fr; }
+  .clients-grid { grid-template-columns:repeat(3,1fr); }
+  .clients-grid .client-item:nth-child(6n)  { border-right:1px solid var(--dim); }
+  .clients-grid .client-item:nth-child(3n)  { border-right:none; }
+  .clients-grid .client-item:nth-last-child(-n+6) { border-bottom:1px solid var(--dim); }
+  .clients-grid .client-item:nth-last-child(-n+3) { border-bottom:none; }
+}
+@media (max-width:900px) {
+  nav { padding:20px 24px; }
+  .nav-links { display:none; }
+  #hero { padding:0 24px 48px; }
+  #statement { grid-template-columns:1fr; gap:40px; padding:80px 24px; }
+  #disciplines { padding:80px 24px; }
+  .disciplines-grid { grid-template-columns:1fr; }
+  #process { grid-template-columns:1fr; }
+  .process-left { padding:80px 24px; }
+  .process-right { padding:60px 24px; }
+  #timeline { padding:80px 24px; }
+  .tl-spine { left:20px; }
+  .t-item { grid-template-columns:40px 1fr !important; }
+  .t-item .t-left,.t-item .t-right { all:unset; padding:32px 0 32px 16px; grid-column:2; }
+  .t-item .t-center { grid-column:1; }
+  #stats { grid-template-columns:1fr 1fr; }
+  .stat-item { padding:48px 24px; }
+  #contact { grid-template-columns:1fr; padding:80px 24px; }
+  #contact::before { font-size:180px; }
+  #work { padding:80px 0 80px 24px; }
+  #work .section-label { padding-right:24px; }
+  #clients { padding:80px 24px; }
+  .clients-grid { grid-template-columns:1fr 1fr; }
+  footer { flex-direction:column; gap:16px; text-align:center; padding:24px; }
+  #reel { height:60vh; }
+  #lightbox { flex-direction:column; }
+  .lb-img-col { height:45vw; flex:none; }
+  .lb-info-col { width:100%; padding:32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-cf">CF</div>
+  <div class="loader-sub">Production &amp; Set Design</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- OVERLAYS -->
+<div id="grain"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- VIDEO MODAL -->
+<div id="video-modal">
+  <div class="modal-inner">
+    <button class="modal-close" id="closeVideoModal">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      Close
+    </button>
+    <div class="modal-video-wrap">
+      <iframe id="reelIframe" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <div class="lb-img-col">
+    <img id="lb-img" src="" alt="">
+  </div>
+  <div class="lb-info-col">
+    <div class="lb-num" id="lb-num"></div>
+    <h2 class="lb-title" id="lb-title"></h2>
+    <p class="lb-subtitle" id="lb-subtitle"></p>
+    <div class="lb-divider"></div>
+    <div class="lb-details" id="lb-details"></div>
+    <div class="lb-tags" id="lb-tags"></div>
+    <div class="lb-nav">
+      <button class="lb-nav-btn" id="lb-prev">← Prev</button>
+      <button class="lb-nav-btn" id="lb-next">Next →</button>
+    </div>
+  </div>
+  <button class="lb-close" id="closeLightbox">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="#" class="nav-logo">CODY FUSINA</a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#reel">Reel</a></li>
+    <li><a href="#disciplines">Services</a></li>
+    <li><a href="#timeline">Timeline</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-badge">IATSE · ADG 800</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-reel">
+    <div class="hero-reel-col"><img src="2093.png" alt=""></div>
+    <div class="hero-reel-col"><img src="sza.jpg" alt=""></div>
+    <div class="hero-reel-col"><img src="bully.jpg" alt=""></div>
+    <div class="hero-reel-col"><img src="foster.jpg" alt=""></div>
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-tag">Production &amp; Set Design — Los Angeles, CA</p>
+    <h1 class="hero-title" id="heroTitle">
+      CODY<br>FUSINA<br>
+      <em>Worlds Built From Scratch</em>
+    </h1>
+    <div class="hero-bottom">
+      <p class="hero-desc">IATSE member. Art Directors Guild 800. Over a decade designing environments for the world's biggest artists, brands, and productions.</p>
+      <div class="hero-scroll">Scroll</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Production Design <span>✦</span></div>
+    <div class="marquee-item">Set Construction <span>✦</span></div>
+    <div class="marquee-item">Art Direction <span>✦</span></div>
+    <div class="marquee-item">Music Video <span>✦</span></div>
+    <div class="marquee-item">Film &amp; TV <span>✦</span></div>
+    <div class="marquee-item">Commercial <span>✦</span></div>
+    <div class="marquee-item">Brand Experience <span>✦</span></div>
+    <div class="marquee-item">Spatial Design <span>✦</span></div>
+    <div class="marquee-item">Production Design <span>✦</span></div>
+    <div class="marquee-item">Set Construction <span>✦</span></div>
+    <div class="marquee-item">Art Direction <span>✦</span></div>
+    <div class="marquee-item">Music Video <span>✦</span></div>
+    <div class="marquee-item">Film &amp; TV <span>✦</span></div>
+    <div class="marquee-item">Commercial <span>✦</span></div>
+    <div class="marquee-item">Brand Experience <span>✦</span></div>
+    <div class="marquee-item">Spatial Design <span>✦</span></div>
+  </div>
+</div>
+
+<!-- STATEMENT -->
+<section id="statement">
+  <div>
+    <div class="section-label reveal">About</div>
+    <div class="statement-aside reveal" style="transition-delay:.1s">
+      <strong>Location</strong>Los Angeles, CA<br>Available Worldwide
+      <br><br>
+      <strong>Union</strong>IATSE Member<br>Art Directors Guild 800
+      <br><br>
+      <strong>Contact</strong>fusinadesigns@gmail.com
+    </div>
+  </div>
+  <div>
+    <h2 class="statement-text reveal">
+      Every frame is a <em>decision</em> — every surface,<br>a deliberate act of world-making.
+    </h2>
+    <p class="statement-sub reveal" style="transition-delay:.12s">
+      With over a decade of experience, Cody Fusina creates visually striking environments for the world's top music artists, commercial brands, and high-profile productions — from SZA album covers to Travis Scott visuals to Nike global campaigns. Every project begins with a single question: what does this world feel like?
+    </p>
+  </div>
+</section>
+
+<!-- SHOWREEL -->
+<section id="reel">
+  <div class="reel-bg"><img src="/mnt/user-data/uploads/bully.jpg" alt="Showreel"></div>
+  <div class="reel-fg"></div>
+  <div class="reel-content">
+    <p class="reel-eyebrow">Selected Reel — 2015–2025</p>
+    <button class="reel-play" id="openReel" aria-label="Play showreel">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <h2 class="reel-title">PLAY REEL</h2>
+    <p class="reel-sub">Music Video · Commercial · Film · Experience</p>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <div class="section-label reveal">Selected Work — 2015–2025</div>
+  <div class="work-scroll-container" id="workScroll">
+    <div class="work-track">
+
+      <div class="work-card large" data-project="0">
+        <img src="2093.png" alt="Mixed Personalities">
+        <div class="work-card-overlay"></div>
+        <span class="work-card-view">View Project</span>
+        <div class="work-card-info">
+          <p class="work-card-credit">YEAT</p>
+          <h3 class="work-card-title">2093</h3>
+          <p class="work-card-meta">Yeat 2093 pt3 album cover</p>
+          <div class="work-card-tags">
+            <span class="tag">Production Design</span><span class="tag">Sci-Fi Set Build</span><span class="tag">Practical FX</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card tall" data-project="1">
+        <img src="sza.jpg" alt="SZA CTRL">
+        <div class="work-card-overlay"></div>
+        <span class="work-card-view">View Project</span>
+        <div class="work-card-info">
+          <p class="work-card-credit">TDE / RCA · 2017</p>
+          <h3 class="work-card-title">CTRL</h3>
+          <p class="work-card-meta">SZA — Album Cover Art</p>
+          <div class="work-card-tags">
+            <span class="tag">Production Design</span><span class="tag">Prop Curation</span><span class="tag">Location Build</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card wide" data-project="2">
+        <img src="bully.jpg" alt="BULLY">
+        <div class="work-card-overlay"></div>
+        <span class="work-card-view">View Project</span>
+        <div class="work-card-info">
+          <p class="work-card-credit">Art Director &amp; Prod. Designer · 2018</p>
+          <h3 class="work-card-title">BULLY</h3>
+          <p class="work-card-meta">Ye ft. Travis Scott — Music Video</p>
+          <div class="work-card-tags">
+            <span class="tag">Art Direction</span><span class="tag">Full Set Build</span><span class="tag">Sacred Space</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card medium" data-project="3">
+        <img src="foster.jpg" alt="Crimson Void">
+        <div class="work-card-overlay"></div>
+        <span class="work-card-view">View Project</span>
+        <div class="work-card-info">
+          <p class="work-card-credit">Production Designer · 2023</p>
+          <h3 class="work-card-title">CRIMSON VOID</h3>
+          <p class="work-card-meta">Music Video — Surrealist Set Design</p>
+          <div class="work-card-tags">
+            <span class="tag">Conceptual Design</span><span class="tag">Set Fabrication</span><span class="tag">Color Theory</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- DISCIPLINES -->
+<section id="disciplines">
+  <div class="section-label reveal">What I Do</div>
+  <div class="disciplines-grid">
+    <div class="disc-item reveal">
+      <span class="disc-num">01</span>
+      <h3 class="disc-title">PRODUCTION DESIGN</h3>
+      <p class="disc-desc">Full-scope visual world-building from concept and blueprints through on-set execution. Every surface, every prop, every sightline considered.</p>
+      <span class="disc-arrow">→</span>
+    </div>
+    <div class="disc-item reveal" style="transition-delay:.08s">
+      <span class="disc-num">02</span>
+      <h3 class="disc-title">SET DESIGN</h3>
+      <p class="disc-desc">Custom fabricated environments built to exact specification. Practical builds, scenic painting, and structural engineering in harmony.</p>
+      <span class="disc-arrow">→</span>
+    </div>
+    <div class="disc-item reveal" style="transition-delay:.16s">
+      <span class="disc-num">03</span>
+      <h3 class="disc-title">ART DIRECTION</h3>
+      <p class="disc-desc">Visual language development across photography, music video, and commercial — unifying aesthetics from pre-production through final grade.</p>
+      <span class="disc-arrow">→</span>
+    </div>
+    <div class="disc-item reveal" style="transition-delay:.08s">
+      <span class="disc-num">04</span>
+      <h3 class="disc-title">MUSIC VIDEO</h3>
+      <p class="disc-desc">Transforming sonic identity into physical space. Sets that don't just support the track — they are the track made visible.</p>
+      <span class="disc-arrow">→</span>
+    </div>
+    <div class="disc-item reveal" style="transition-delay:.16s">
+      <span class="disc-num">05</span>
+      <h3 class="disc-title">COMMERCIAL &amp; BRAND</h3>
+      <p class="disc-desc">Precision environments for product, fashion, and lifestyle work — from intimate table-top builds to large-format brand experience stages.</p>
+      <span class="disc-arrow">→</span>
+    </div>
+    <div class="disc-item reveal" style="transition-delay:.24s">
+      <span class="disc-num">06</span>
+      <h3 class="disc-title">IMMERSIVE EXPERIENCE</h3>
+      <p class="disc-desc">360° designed environments for live events, brand activations, and experiential installations that live beyond the camera frame.</p>
+      <span class="disc-arrow">→</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<div id="process">
+  <div class="process-left">
+    <div class="section-label reveal">Methodology</div>
+    <h2 class="process-heading reveal"><span>How I</span>BUILD</h2>
+    <p class="process-body reveal" style="transition-delay:.1s">
+      Great sets are not built with lumber. They are built with intention. Every environment begins as an idea about how space can manipulate the human nervous system — then becomes real.
+    </p>
+  </div>
+  <div class="process-right">
+    <div class="process-steps">
+      <div class="process-step" data-delay="0">
+        <span class="process-step-num">01</span>
+        <div><h3 class="process-step-title">VISION EXTRACTION</h3><p class="process-step-desc">Deep collaboration sessions to excavate the core emotional architecture. Mood, memory, sensation — before a single sketch is drawn.</p></div>
+      </div>
+      <div class="process-step" data-delay="100">
+        <span class="process-step-num">02</span>
+        <div><h3 class="process-step-title">SPATIAL DRAFTING</h3><p class="process-step-desc">Translating abstraction into technical drawings, scale models, and material palettes. Concept becomes blueprint.</p></div>
+      </div>
+      <div class="process-step" data-delay="200">
+        <span class="process-step-num">03</span>
+        <div><h3 class="process-step-title">SET CONSTRUCTION</h3><p class="process-step-desc">On-site fabrication using practical builds, found material, custom props, and precision scenic painting.</p></div>
+      </div>
+      <div class="process-step" data-delay="300">
+        <span class="process-step-num">04</span>
+        <div><h3 class="process-step-title">ON-SET COMMAND</h3><p class="process-step-desc">Real-time collaboration with director and DP. Ensuring the physical space translates perfectly to camera.</p></div>
+      </div>
+      <div class="process-step" data-delay="400">
+        <span class="process-step-num">05</span>
+        <div><h3 class="process-step-title">POST ALIGNMENT</h3><p class="process-step-desc">Coordination with VFX and color teams. The physical and digital worlds breathe as one.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="section-label reveal">Career</div>
+  <h2 class="timeline-heading reveal"><em>A decade in</em>THE FRAME</h2>
+  <div class="timeline-track">
+    <div class="tl-spine"><div class="tl-spine-fill" id="tlFill"></div></div>
+    <div class="timeline-items">
+      <div class="t-item">
+        <div class="t-left"><span class="t-year">2013</span><div class="t-title">FIRST CREDIT</div><div class="t-desc">Set Decoration, independent short film circuit. LA begins.</div></div>
+        <div class="t-center"><div class="t-dot"></div></div>
+        <div class="t-right"></div>
+      </div>
+      <div class="t-item">
+        <div class="t-left"></div>
+        <div class="t-center"><div class="t-dot"></div></div>
+        <div class="t-right"><span class="t-year">2015</span><div class="t-title">FIRST MAJOR ARTIST</div><div class="t-desc">Production Designer for first major music video release.</div></div>
+      </div>
+      <div class="t-item">
+        <div class="t-left"><span class="t-year">2017</span><div class="t-title">SZA — CTRL</div><div class="t-desc">Production Design for Grammy-nominated debut album cover. Iconic outdoor e-waste set.</div></div>
+        <div class="t-center"><div class="t-dot"></div></div>
+        <div class="t-right"></div>
+      </div>
+      <div class="t-item">
+        <div class="t-left"></div>
+        <div class="t-center"><div class="t-dot"></div></div>
+        <div class="t-right"><span class="t-year">2018</span><div class="t-title">TRAVIS SCOTT</div><div class="t-desc">Art Direction &amp; Production Design on Astroworld-era music videos.</div></div>
+      </div>
+      <div class="t-item">
+        <div class="t-left"><span class="t-year">2019</span><div class="t-title">YNW MELLY × KANYE</div><div class="t-desc">Mixed Personalities — Sci-fi cryo-chamber set, dir. Dave Meyers.</div></div>
+        <div class="t-center"><div class="t-dot"></div></div>
+        <div class="t-right"></div>
+      </div>
+      <div class="t-item">
+        <div class="t-left"></div>
+        <div class="t-center"><div class="t-dot"></div></div>
+        <div class="t-right"><span class="t-year">2020–22</span><div class="t-title">BRAND EXPANSION</div><div class="t-desc">Nike, Supreme NY, Converse × Golf Le Fleur, Adidas — global commercial campaigns.</div></div>
+      </div>
+      <div class="t-item">
+        <div class="t-left"><span class="t-year">2023</span><div class="t-title">UGG 40TH ANNIVERSARY</div><div class="t-desc">Creative Director &amp; Production Designer for major brand milestone event.</div></div>
+        <div class="t-center"><div class="t-dot"></div></div>
+        <div class="t-right"></div>
+      </div>
+      <div class="t-item">
+        <div class="t-left"></div>
+        <div class="t-center"><div class="t-dot"></div></div>
+        <div class="t-right"><span class="t-year">2025</span><div class="t-title">PURPLE FW25 "EN ROUTE"</div><div class="t-desc">Production Designer. Latest credit — available for new projects now.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stat-item">
+    <span class="stat-num" data-target="100">0<span>+</span></span>
+    <span class="stat-label">Projects Completed</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-target="10">0<span>+</span></span>
+    <span class="stat-label">Years Active</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">ADG<span> 800</span></span>
+    <span class="stat-label">Art Directors Guild</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">Music<span> · </span>Film</span>
+    <span class="stat-label">Commercial · Brand · Live</span>
+  </div>
+</div>
+
+<!-- CLIENTS -->
+<section id="clients">
+  <div class="section-label reveal">Selected Clients &amp; Collaborators</div>
+  <div class="clients-grid reveal" style="transition-delay:.12s">
+    <div class="client-item">TRAVIS SCOTT</div>
+    <div class="client-item">SZA</div>
+    <div class="client-item">DRAKE</div>
+    <div class="client-item">ARIANA GRANDE</div>
+    <div class="client-item">DJ KHALED</div>
+    <div class="client-item">KANYE WEST</div>
+    <div class="client-item">CALVIN HARRIS</div>
+    <div class="client-item">CHARLIE PUTH</div>
+    <div class="client-item">FIFTH HARMONY</div>
+    <div class="client-item">NIKE</div>
+    <div class="client-item">SUPREME NY</div>
+    <div class="client-item">CONVERSE × GOLF</div>
+    <div class="client-item">ADIDAS</div>
+    <div class="client-item">UGG</div>
+    <div class="client-item">OAKLEY</div>
+    <div class="client-item">COINTREAU</div>
+    <div class="client-item">JOHNNIE WALKER</div>
+    <div class="client-item">PURPLE BRAND</div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div>
+    <div class="section-label reveal">Start a Project</div>
+    <h2 class="contact-heading reveal"><em>Let's build something</em>IMPOSSIBLE</h2>
+  </div>
+  <div class="reveal" style="transition-delay:.12s">
+    <p class="contact-desc">Available for music video, film, TV, commercial, and brand projects. Currently booking Q2–Q4 2025.</p>
+    <a href="mailto:fusinadesigns@gmail.com" class="contact-cta">Begin Conversation</a>
+    <div class="contact-info">
+      <span class="contact-info-item">Email — <a href="mailto:fusinadesigns@gmail.com">fusinadesigns@gmail.com</a></span>
+      <span class="contact-info-item">Instagram — <a href="https://instagram.com/fusinastudios" target="_blank">@fusinastudios</a></span>
+      <span class="contact-info-item">Los Angeles, CA — Available Worldwide</span>
+      <span class="contact-info-item">IATSE · Art Directors Guild ADG 800</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">CODY FUSINA</div>
+  <div class="footer-copy">© 2025 Cody Fusina — All Rights Reserved</div>
+  <ul class="footer-links">
+    <li><a href="https://instagram.com/fusinastudios" target="_blank">Instagram</a></li>
+    <li><a href="https://www.itsnova.com/CodyFusina" target="_blank">Nova</a></li>
+    <li><a href="https://www.linkedin.com/in/cody-fusina-30b20911b" target="_blank">LinkedIn</a></li>
+  </ul>
+</footer>
+
+<script>
+/* ─── PROJECT DATA ─── */
+const PROJECTS = [
+  {
+    img: '2093.png',
+    num: '01 — Music Video · 2019',
+    title: 'MIXED PERSONALITIES',
+    subtitle: 'YNW Melly ft. Kanye West',
+    details: [
+      { label:'Role',     val:'Production Designer' },
+      { label:'Director', val:'Dave Meyers' },
+      { label:'Label',    val:'Atlantic Records' },
+      { label:'Concept',  val:'Sci-fi cryogenic chamber — a performer sealed in an industrial stasis pod. Futuristic desolation rendered in cool monochrome blue.' },
+    ],
+    tags:['Production Design','Sci-Fi Set Build','Practical FX','Prop Fabrication']
+  },
+  {
+    img: 'sza.jpg',
+    num: '02 — Album Art · 2017',
+    title: 'CTRL',
+    subtitle: 'SZA — Debut Studio Album',
+    details: [
+      { label:'Role',   val:'Production Designer' },
+      { label:'Label',  val:'Top Dawg Entertainment / RCA Records' },
+      { label:'Awards', val:'Grammy nominated — Best R&B Album' },
+      { label:'Concept',val:'Nostalgic chaos — a young woman amid discarded technology in overgrown grass. Analog authenticity in a digital age.' },
+    ],
+    tags:['Production Design','Prop Curation','Location Build','Art Direction']
+  },
+  {
+    img: 'bully.jpg',
+    num: '03 — Music Video · 2018',
+    title: 'GANG GANG',
+    subtitle: 'Travis Scott ft. Don Toliver & Sheck Wes',
+    details: [
+      { label:'Role',    val:'Art Director & Production Designer' },
+      { label:'Label',   val:'Epic Records / Cactus Jack' },
+      { label:'Concept', val:'A minimalist white chapel — sacred architecture stripped of iconography, filled instead with human presence and spiritual tension.' },
+      { label:'Build',   val:'Full interior set construction. Custom pews, arched windows, painted scenic backdrop.' },
+    ],
+    tags:['Art Direction','Full Set Build','Sacred Space','Costume Liaison','Scenic Paint']
+  },
+  {
+    img: 'foster.jpg',
+    num: '04 — Music Video · 2023',
+    title: 'CRIMSON VOID',
+    subtitle: 'Surrealist Set Design',
+    details: [
+      { label:'Role',    val:'Production Designer' },
+      { label:'Concept', val:'An all-red environment of modular cut-out walls. Bodies fragment through negative space — surrealist geometry as psychological trap.' },
+      { label:'Build',   val:'3-day custom fabrication. Structural cut-out panels, coordinated colour-grade pipeline.' },
+    ],
+    tags:['Conceptual Design','Set Fabrication','Color Theory','Structural Build']
+  },
+];
+
+let lbIdx = 0;
+
+/* ─── LOADER ─── */
+window.addEventListener('load', () => setTimeout(() => document.getElementById('loader').classList.add('hidden'), 2100));
+
+/* ─── CURSOR ─── */
+const cur  = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+(function lerpRing(){ rx+=(mx-rx)*.11; ry+=(my-ry)*.11; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(lerpRing); })();
+
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.classList.add('is-hover'); ring.classList.add('is-hover'); });
+  el.addEventListener('mouseleave', () => { cur.classList.remove('is-hover'); ring.classList.remove('is-hover'); });
+});
+document.querySelectorAll('.work-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.classList.add('is-view'); ring.classList.add('is-view'); });
+  el.addEventListener('mouseleave', () => { cur.classList.remove('is-view'); ring.classList.remove('is-view'); });
+});
+
+/* ─── NAV ─── */
+const mainNav = document.getElementById('mainNav');
+window.addEventListener('scroll', () => mainNav.classList.toggle('scrolled', window.scrollY > 60), {passive:true});
+
+/* ─── HERO PARALLAX ─── */
+const heroReel = document.querySelector('.hero-reel');
+window.addEventListener('scroll', () => { if(window.scrollY < window.innerHeight) heroReel.style.transform = `translateY(${window.scrollY*.22}px)`; }, {passive:true});
+
+/* ─── INTERSECTION OBSERVERS ─── */
+const revObs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) x.target.classList.add('visible'); }), {threshold:.12});
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+const stepObs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) setTimeout(() => x.target.classList.add('visible'), parseInt(x.target.dataset.delay)||0); }), {threshold:.2});
+document.querySelectorAll('.process-step').forEach(el => stepObs.observe(el));
+
+const tlObs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) x.target.classList.add('visible'); }), {threshold:.25});
+document.querySelectorAll('.t-item').forEach(el => tlObs.observe(el));
+
+/* Timeline spine fill */
+const tlFill = document.getElementById('tlFill');
+const tlSpineObs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) tlFill.style.height = tlFill.parentElement.offsetHeight + 'px'; }), {threshold:.05});
+if(tlFill) tlSpineObs.observe(tlFill.parentElement);
+
+/* ─── COUNTER ANIMATION ─── */
+function animateCounter(el, target, dur=1600){
+  let t0=null;
+  const suffix = el.querySelector('span') ? el.querySelector('span').outerHTML : '';
+  const numNode = el.firstChild;
+  requestAnimationFrame(function step(ts){
+    if(!t0) t0=ts;
+    const p = Math.min((ts-t0)/dur, 1);
+    const ease = 1-Math.pow(1-p,4);
+    numNode.nodeValue = Math.floor(ease*target);
+    if(p<1) requestAnimationFrame(step);
+  });
+}
+const cntObs = new IntersectionObserver(e => e.forEach(x => {
+  if(x.isIntersecting){
+    const t = parseInt(x.target.dataset.target);
+    if(!isNaN(t)) animateCounter(x.target, t);
+    cntObs.unobserve(x.target);
+  }
+}), {threshold:.5});
+document.querySelectorAll('.stat-num[data-target]').forEach(el => cntObs.observe(el));
+
+/* ─── DRAG-SCROLL ─── */
+const scroller = document.getElementById('workScroll');
+let isDn=false, startX, sl;
+scroller.addEventListener('mousedown', e => { isDn=true; startX=e.pageX-scroller.offsetLeft; sl=scroller.scrollLeft; scroller.style.userSelect='none'; });
+document.addEventListener('mouseup', () => isDn=false);
+document.addEventListener('mouseleave', () => isDn=false);
+scroller.addEventListener('mousemove', e => { if(!isDn) return; e.preventDefault(); scroller.scrollLeft=sl-(e.pageX-scroller.offsetLeft-startX)*1.7; });
+
+/* ─── LIGHTBOX ─── */
+function populateLb(idx){
+  const p = PROJECTS[idx];
+  document.getElementById('lb-img').src = p.img;
+  document.getElementById('lb-num').textContent = p.num;
+  document.getElementById('lb-title').textContent = p.title;
+  document.getElementById('lb-subtitle').textContent = p.subtitle;
+  document.getElementById('lb-details').innerHTML = p.details.map(d => `<div class="lb-detail-row"><span class="lb-detail-label">${d.label}</span><span class="lb-detail-val">${d.val}</span></div>`).join('');
+  document.getElementById('lb-tags').innerHTML = p.tags.map(t => `<span class="lb-tag">${t}</span>`).join('');
+  lbIdx = idx;
+}
+function openLb(idx){ populateLb(idx); document.getElementById('lightbox').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeLb(){ document.getElementById('lightbox').classList.remove('open'); document.body.style.overflow=''; }
+
+document.querySelectorAll('.work-card').forEach(card => card.addEventListener('click', () => openLb(parseInt(card.dataset.project))));
+document.getElementById('closeLightbox').addEventListener('click', closeLb);
+document.getElementById('lb-prev').addEventListener('click', () => openLb((lbIdx-1+PROJECTS.length)%PROJECTS.length));
+document.getElementById('lb-next').addEventListener('click', () => openLb((lbIdx+1)%PROJECTS.length));
+document.getElementById('lightbox').addEventListener('click', e => { if(e.target===e.currentTarget) closeLb(); });
+
+/* ─── VIDEO MODAL ─── */
+function closeVideoModal(){
+  document.getElementById('video-modal').classList.remove('open');
+  document.getElementById('reelIframe').src='';
+  document.body.style.overflow='';
+}
+document.getElementById('openReel').addEventListener('click', () => {
+  document.getElementById('reelIframe').src='https://player.vimeo.com/video/148751763?autoplay=1&color=c8a96e&title=0&byline=0&portrait=0';
+  document.getElementById('video-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+});
+document.getElementById('closeVideoModal').addEventListener('click', closeVideoModal);
+document.getElementById('video-modal').addEventListener('click', e => { if(e.target===e.currentTarget) closeVideoModal(); });
+
+/* ─── KEYBOARD ─── */
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape'){ closeLb(); closeVideoModal(); }
+  if(document.getElementById('lightbox').classList.contains('open')){
+    if(e.key==='ArrowRight') openLb((lbIdx+1)%PROJECTS.length);
+    if(e.key==='ArrowLeft')  openLb((lbIdx-1+PROJECTS.length)%PROJECTS.length);
+  }
+});
+
+/* ─── HERO TEXT SCRAMBLE ─── */
+const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$';
+function scramble(node, final, startDelay=1800){
+  const text = final;
+  setTimeout(() => {
+    let iter = 0;
+    const iv = setInterval(() => {
+      node.data = text.split('').map((_,i) =>
+        i < iter ? text[i] : CHARS[Math.floor(Math.random()*CHARS.length)]
+      ).join('');
+      if(iter >= text.length) clearInterval(iv);
+      iter += .5;
+    }, 30);
+  }, startDelay);
+}
+window.addEventListener('load', () => {
+  const title = document.getElementById('heroTitle');
+  const textNodes = [];
+  title.childNodes.forEach(n => { if(n.nodeType===3 && n.data.trim()) textNodes.push(n); });
+  textNodes.forEach((n,i) => scramble(n, n.data, 2200+i*300));
+});
+</script>
+</body>
+</html>
